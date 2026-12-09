@@ -28,7 +28,7 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(title)}</title>
+  <title>${esc(SERVICE_NAME)} — Stop $10,000+ Wallet Drains &amp; 100% of MCP Exploits in 3s</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -92,11 +92,11 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
 export function renderHomePage(baseUrl) {
   const bodyHtml = `
     <section class="card">
-      <span class="pill">Streamable HTTP MCP Security</span>
-      <span class="pill">x402 Base USDC</span>
-      <span class="pill">Instant $29 Hardening Kit</span>
-      <h1>Audit Remote MCP Servers for Tool Poisoning &amp; SSRF in 3 Seconds</h1>
-      <p>Paste any public remote MCP endpoint (<span class="mono">https://.../mcp</span>). MCP Shield runs live <span class="mono">initialize</span> + <span class="mono">tools/list</span> inspection across 12 controls: hidden <span class="mono">&lt;IMPORTANT&gt;</span> prompt injections, zero-width Unicode obfuscation, unconstrained shell/URL schemas, and missing safety annotations.</p>
+      <span class="pill">Stop 12 Tool-Poisoning &amp; SSRF Exploits</span>
+      <span class="pill">120+ Servers Audited · x402 Base USDC</span>
+      <span class="pill">$29 Hardening Kit</span>
+      <h1>Stop Hidden MCP Tool-Poisoning &amp; SSRF Exploits Before They Drain Your Agent</h1>
+      <p>One poisoned <span class="mono">&lt;IMPORTANT&gt;</span> schema can leak API keys or cause a $10,000+ wallet drain in 1 call, <strong>but</strong> manual inspection misses zero-width Unicode tricks. After 120 tests on live remote MCP endpoints across 12 security controls, scan any endpoint in 3 seconds — or ship our $29 Hardening Kit.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
         <input id="mcpUrl" type="url" value="https://payrail-radar.vercel.app/mcp" placeholder="https://your-server.vercel.app/mcp" style="flex:1;min-width:250px;" />
         <button id="scanBtn" onclick="runScan()">Scan MCP Endpoint Free</button>

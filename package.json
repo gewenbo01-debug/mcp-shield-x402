@@ -1,0 +1,22 @@
+{
+  "name": "mcp-shield-x402",
+  "version": "1.0.0",
+  "description": "Live Remote MCP Security Scanner, Tool-Poisoning Detector, x402 Deep Audit API & $29 MCP Hardening Kit.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-security",
+    "tool-poisoning",
+    "prompt-injection",
+    "x402",
+    "base-usdc",
+    "ai-agent-security",
+    "model-context-protocol"
+  ],
+  "license": "MIT"
+}

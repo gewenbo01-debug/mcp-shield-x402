@@ -1,0 +1,14 @@
+# MCP Shield x402
+
+[![MCP Shield x402 MCP connector](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402)
+
+Live Remote MCP Security Scanner, Tool-Poisoning Detector, x402 Deep Audit API (`$0.01` Base USDC), and `$29` **MCP Security & Production Hardening Kit**.
+
+## Capabilities
+- **Free Quick Scanner (`GET /api/scan-lite?url=...`)**: Connects to any public Streamable HTTP MCP server (`initialize` + `tools/list`) with strict SSRF protection and detects hidden `<IMPORTANT>` prompt injections, zero-width Unicode tricks, unconstrained schemas, and missing `readOnlyHint`/`destructiveHint` annotations.
+- **Paid Deep Audit (`GET /api/deep-scan?url=...`)**: `$0.01` USDC on Base via x402 (PayAI Facilitator). Audits `prompts/list`, `resources/list`, OAuth/x402 metadata, CORS exposure, and outputs an allow/block policy.
+- **Streamable HTTP MCP Server (`POST /mcp`)**: Exposes `scan_mcp_quick` (free) and `audit_mcp_deep` (`$0.01` Base USDC).
+- **$29 MCP Hardening Kit ZIP**: 7 production Node.js & GitHub Actions hardening modules, delivered automatically after on-chain Base/Polygon/Ethereum USDC TX verification (`POST /api/verify-tx`), PayPal, or [psyverse.fun/payment](https://psyverse.fun/payment).
+
+## Glama MCP Connector
+Inspect tool quality scores and run online checks via [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402).

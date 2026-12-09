@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/mcp-shield-x402",
+  "title": "MCP Shield x402 — MCP Security & Tool-Poisoning Auditor",
+  "description": "Live remote MCP tool-poisoning, annotation & SSRF security scanner with free and x402 deep-audit tools.",
+  "version": "1.0.0",
+  "websiteUrl": "https://mcp-shield-x402.vercel.app",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/mcp-shield-x402",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/gewenbo01-debug/mcp-shield-x402/main/public/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp-shield-x402.vercel.app/mcp"
+    }
+  ]
+}

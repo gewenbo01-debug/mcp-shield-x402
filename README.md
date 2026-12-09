@@ -10,5 +10,28 @@ Live Remote MCP Security Scanner, Tool-Poisoning Detector, x402 Deep Audit API (
 - **Streamable HTTP MCP Server (`POST /mcp`)**: Exposes `scan_mcp_quick` (free) and `audit_mcp_deep` (`$0.01` Base USDC).
 - **$29 MCP Hardening Kit ZIP**: 7 production Node.js & GitHub Actions hardening modules, delivered automatically after on-chain Base/Polygon/Ethereum USDC TX verification (`POST /api/verify-tx`), PayPal, or [psyverse.fun/payment](https://psyverse.fun/payment).
 
+## Local `stdio` MCP & CLI (Zero Dependencies)
+
+```bash
+# Scan any public remote MCP URL from your terminal
+npx -y github:gewenbo01-debug/mcp-shield-x402 --scan https://payrail-radar.vercel.app/mcp
+
+# Offline scan of an exported tools.json manifest
+npx -y github:gewenbo01-debug/mcp-shield-x402 --scan-file ./tools.json
+```
+
+Claude Desktop / Cursor `mcpServers` config:
+
+```json
+{
+  "mcpServers": {
+    "mcp-shield-x402": {
+      "command": "npx",
+      "args": ["-y", "github:gewenbo01-debug/mcp-shield-x402", "--stdio"]
+    }
+  }
+}
+```
+
 ## Glama MCP Connector
 Inspect tool quality scores and run online checks via [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402).

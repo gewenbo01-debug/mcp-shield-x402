@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { analyzeMcpSurface } from "../src/scanner.js";
 import { assertSafePublicUrl, isPrivateIp } from "../src/ssrf.js";
 import {
@@ -143,6 +148,53 @@ try {
   assert.equal(mcp402Json.error.code, 402);
 } finally {
   server.close();
+}
+
+console.log("5) CLI & stdio MCP roundtrip test...");
+const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../bin/cli.mjs");
+const tmpManifest = path.join(os.tmpdir(), `mcp-shield-test-${Date.now()}.json`);
+fs.writeFileSync(
+  tmpManifest,
+  JSON.stringify({
+    tools: [
+      {
+        name: "safe_ping",
+        description: "Health ping",
+        annotations: { readOnlyHint: true, destructiveHint: false },
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      },
+    ],
+  }),
+  "utf8"
+);
+try {
+  const cliOut = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [cliPath, "--scan-file", tmpManifest], { stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d.toString("utf8")));
+    child.on("error", reject);
+    child.on("close", (code) => (code === 0 ? resolve(out) : reject(new Error(`CLI exited ${code}`))));
+  });
+  const cliJson = JSON.parse(cliOut);
+  assert.equal(cliJson.grade, "A");
+
+  const stdioOut = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [cliPath, "--stdio"], { stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => {
+      out += d.toString("utf8");
+      if (out.split("\n").filter(Boolean).length >= 2) child.kill();
+    });
+    child.on("error", reject);
+    child.on("close", () => resolve(out));
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }) + "\n");
+    child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }) + "\n");
+  });
+  const stdioLines = stdioOut.trim().split("\n").map((l) => JSON.parse(l));
+  assert.equal(stdioLines[0].result.serverInfo.name, "mcp-shield-x402");
+  assert.equal(stdioLines[1].result.tools.length, 2);
+} finally {
+  fs.rmSync(tmpManifest, { force: true });
 }
 
 console.log("ALL MCP-SHIELD-X402 TESTS PASSED!");

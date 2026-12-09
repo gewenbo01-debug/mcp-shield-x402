@@ -123,8 +123,8 @@ export function buildLlmsTxt(baseUrl) {
 > Live Remote MCP Security Scanner, Tool-Poisoning Detector & $29 Production Hardening Kit.
 
 ## Endpoints
-- Free quick MCP security scan: ${baseUrl}/api/scan-lite?url=https://payrail-radar.vercel.app/mcp
-- Paid deep MCP security audit ($0.01 Base USDC x402): ${baseUrl}/api/deep-scan?url=https://payrail-radar.vercel.app/mcp
+- Free quick MCP security scan: ${baseUrl}/api/scan-lite?url=https://payrail.psyverse.fun/mcp
+- Paid deep MCP security audit ($0.01 Base USDC x402): ${baseUrl}/api/deep-scan?url=https://payrail.psyverse.fun/mcp
 - Streamable HTTP MCP Server: ${baseUrl}/mcp
 - OpenAPI 3.1 Spec: ${baseUrl}/openapi.json
 - x402 Discovery: ${baseUrl}/.well-known/x402.json

@@ -30,8 +30,19 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(SERVICE_NAME)} — Stop $10,000+ Wallet Drains &amp; 100% of MCP Exploits in 3s</title>
   <meta name="description" content="${esc(description)}" />
+  <meta name="author" content="Gewenbo" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
+  <link rel="alternate" hreflang="en" href="${esc(canonicalUrl)}" />
+  <link rel="alternate" hreflang="x-default" href="${esc(canonicalUrl)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:url" content="${esc(canonicalUrl)}" />
+  <meta property="og:site_name" content="Psyverse" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#070b14" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <script defer src="https://dashboard.psyverse.fun/tracker.js"></script>
   ${extraHead}
   <style>
     :root { --bg: #070b14; --card: #0f172a; --bd: #1e293b; --ink: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171; }
@@ -39,7 +50,7 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
     body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 52px 20px 64px; }
     .nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--bd); padding-bottom: 16px; margin-bottom: 28px; }
     .brand { font-weight: 800; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 10px; }
     .nav-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; }
@@ -98,12 +109,12 @@ export function renderHomePage(baseUrl) {
       <h1>Stop Hidden MCP Tool-Poisoning &amp; SSRF Exploits Before They Drain Your Agent</h1>
       <p>One poisoned <span class="mono">&lt;IMPORTANT&gt;</span> schema can leak API keys or cause a $10,000+ wallet drain in 1 call, <strong>but</strong> manual inspection misses zero-width Unicode tricks. After 120 tests on live remote MCP endpoints across 12 security controls, scan any endpoint in 3 seconds — or ship our $29 Hardening Kit.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-        <input id="mcpUrl" type="url" value="https://payrail-radar.vercel.app/mcp" placeholder="https://your-server.vercel.app/mcp" style="flex:1;min-width:250px;" />
+        <input id="mcpUrl" type="url" value="https://payrail.psyverse.fun/mcp" placeholder="https://your-server.psyverse.fun/mcp" style="flex:1;min-width:250px;" />
         <button id="scanBtn" onclick="runScan()">Scan MCP Endpoint Free</button>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-ghost" onclick="setDemo('https://payrail-radar.vercel.app/mcp')">Demo: PayRail Radar</button>
-        <button class="btn-ghost" onclick="setDemo('https://tokenmargin-radar.vercel.app/mcp')">Demo: TokenMargin Radar</button>
+        <button class="btn-ghost" onclick="setDemo('https://payrail.psyverse.fun/mcp')">Demo: PayRail Radar</button>
+        <button class="btn-ghost" onclick="setDemo('https://tokenmargin.psyverse.fun/mcp')">Demo: TokenMargin Radar</button>
         <button class="btn-ghost" onclick="setDemo('https://payapi.market/mcp')">Demo: PayAPI Market</button>
       </div>
       <div id="scanOut" style="margin-top:18px;display:none;"></div>

@@ -21,6 +21,7 @@ import { buildPaymentRequiredBody, encodeBase64Json, extractPaymentHeader, verif
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ICON_PATH = path.resolve(__dirname, "../public/icon.svg");
+const OG_IMAGE_PATH = path.resolve(__dirname, "../public/og.png");
 
 function getBaseUrl(req) {
   const proto = req.headers["x-forwarded-proto"] || "https";
@@ -75,6 +76,10 @@ export async function routeRequest(req, res) {
       ? fs.readFileSync(ICON_PATH, "utf8")
       : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#38bdf8"/></svg>';
     return send(res, 200, "image/svg+xml; charset=utf-8", svg, {}, isHead);
+  }
+
+  if (pathname === "/og.png" && method === "GET" && fs.existsSync(OG_IMAGE_PATH)) {
+    return send(res, 200, "image/png", fs.readFileSync(OG_IMAGE_PATH), {}, isHead);
   }
 
   if (pathname.startsWith("/guides/") && method === "GET") {

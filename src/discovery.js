@@ -49,22 +49,32 @@ export function buildOpenApiSpec(baseUrl) {
   return {
     openapi: "3.1.0",
     info: {
-      title: SERVICE_NAME,
+      title: `${SERVICE_NAME} API`,
       version: SERVICE_VERSION,
       description:
         "Audit remote Streamable HTTP MCP endpoints for tool poisoning, missing annotations, schema risks, and CORS/OAuth hygiene.",
+      "x-guidance":
+        "Use FREE GET /api/scan-lite?url=https://... for quick MCP tool-poisoning and annotation scans. Use PAID GET /api/deep-scan?url=https://... ($0.01 Base USDC via x402) for full prompts/resources, OAuth/x402 metadata, and policy output.",
+      contact: {
+        name: "GeWenbo (gewenbo.eth)",
+        url: PAYMENT_PORTAL,
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
         get: {
+          operationId: "healthCheck",
           summary: "Service health status",
+          security: [],
           responses: { "200": { description: "Healthy JSON payload" } },
         },
       },
       "/api/scan-lite": {
         get: {
+          operationId: "quickMcpScan",
           summary: "Free MCP quick security & tool-poisoning scan",
+          security: [],
           parameters: [
             { name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } },
           ],
@@ -73,13 +83,11 @@ export function buildOpenApiSpec(baseUrl) {
       },
       "/api/deep-scan": {
         get: {
+          operationId: "deepMcpAudit",
           summary: "Paid x402 MCP deep security & policy audit ($0.01 Base USDC)",
           "x-payment-info": {
-            protocols: ["x402"],
-            pricingMode: "fixed",
-            price: PRICING.deepScanUsd,
-            currency: "USDC",
-            network: "eip155:8453",
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: PRICING.deepScanUsd, currency: "USD" },
           },
           parameters: [
             { name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } },
@@ -92,13 +100,17 @@ export function buildOpenApiSpec(baseUrl) {
       },
       "/api/verify-tx": {
         post: {
+          operationId: "verifyKitTx",
           summary: "Verify on-chain Base/Polygon/Ethereum USDC payment for the $29 MCP Hardening Kit ZIP",
+          security: [],
           responses: { "200": { description: "Signed license token + download URL" } },
         },
       },
       "/mcp": {
         post: {
+          operationId: "mcpStreamableHttp",
           summary: "Streamable HTTP MCP JSON-RPC 2.0 endpoint",
+          security: [],
           responses: { "200": { description: "JSON-RPC 2.0 response" } },
         },
       },

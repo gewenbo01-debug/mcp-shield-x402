@@ -107,6 +107,7 @@ try {
   const r402 = await fetch(`${base}/api/deep-scan`);
   assert.equal(r402.status, 402);
   assert.ok(r402.headers.get("payment-required"));
+  assert.ok((r402.headers.get("access-control-expose-headers") || "").includes("PAYMENT-RESPONSE"));
 
   const rDownloadBlocked = await fetch(`${base}/api/download-kit`);
   assert.equal(rDownloadBlocked.status, 402);

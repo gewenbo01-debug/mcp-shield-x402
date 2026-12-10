@@ -128,7 +128,7 @@ export async function routeRequest(req, res) {
     }
   }
 
-  if (pathname === "/api/deep-scan" && method === "GET") {
+  if (pathname === "/api/deep-scan" && (method === "GET" || rawMethod === "POST")) {
     const resourceUrl = `${baseUrl}/api/deep-scan`;
     const description = "Full 12-control MCP security & tool-poisoning audit ($0.01 Base USDC).";
     const paymentPayload = extractPaymentHeader(req.headers);
@@ -142,7 +142,10 @@ export async function routeRequest(req, res) {
       return sendJson(res, 402, body402, { "PAYMENT-REQUIRED": encodeBase64Json(body402) }, isHead);
     }
 
-    if (!query.url) {
+    const bodyParams = rawMethod === "POST" ? await readJsonBody(req).catch(() => ({})) : {};
+    const params = { ...query, ...bodyParams };
+
+    if (!params.url) {
       return sendJson(res, 400, { error: "Missing required ?url= parameter" }, {}, isHead);
     }
 
@@ -167,7 +170,7 @@ export async function routeRequest(req, res) {
     }
 
     try {
-      const report = await runDeepAudit(query.url);
+      const report = await runDeepAudit(params.url);
       const receipt = encodeBase64Json({ success: true, payer: settled.payer, settlement: settled.settlement });
       return sendJson(
         res,

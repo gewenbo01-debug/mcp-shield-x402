@@ -16,7 +16,13 @@ import {
 import { handleMcpRequest } from "./mcp.js";
 import { renderGuidePage, renderHomePage } from "./pages.js";
 import { runDeepAudit, runQuickScan } from "./scanner.js";
-import { buildZipBuffer, verifyKitToken, verifyOnChainUsdcOrder } from "./txVerifier.js";
+import {
+  buildSampleKitZipBuffer,
+  buildZipBuffer,
+  getKitManifest,
+  verifyKitToken,
+  verifyOnChainUsdcOrder,
+} from "./txVerifier.js";
 import { buildPaymentRequiredBody, encodeBase64Json, extractPaymentHeader, verifyAndSettleX402 } from "./x402.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -182,6 +188,21 @@ export async function routeRequest(req, res) {
     } catch (err) {
       return sendJson(res, 400, { error: err.message }, {}, isHead);
     }
+  }
+
+  if (pathname === "/api/kit-manifest" && method === "GET") {
+    return sendJson(res, 200, getKitManifest(), {}, isHead);
+  }
+
+  if (pathname === "/api/sample-kit" && method === "GET") {
+    const sampleBuf = buildSampleKitZipBuffer();
+    res.writeHead(200, {
+      "Content-Type": "application/zip",
+      "Content-Disposition": 'attachment; filename="mcp-shield-sanitizer-sample.zip"',
+      "Content-Length": String(sampleBuf.length),
+      "Access-Control-Allow-Origin": "*",
+    });
+    return res.end(isHead ? "" : sampleBuf);
   }
 
   if (pathname === "/api/verify-tx" && rawMethod === "POST") {

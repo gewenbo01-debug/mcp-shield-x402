@@ -8,13 +8,15 @@ import { fileURLToPath } from "node:url";
 import { analyzeMcpSurface } from "../src/scanner.js";
 import { assertSafePublicUrl, isPrivateIp } from "../src/ssrf.js";
 import {
+  buildSampleKitZipBuffer,
   buildZipBuffer,
+  getKitManifest,
   issueKitToken,
   parseUsdcTransferFromReceipt,
   verifyKitToken,
 } from "../src/txVerifier.js";
 import { routeRequest } from "../src/router.js";
-import { EVM_USDC_CHAINS, PAY_TO_ADDRESS } from "../src/config.js";
+import { EVM_PAYMENT_CHAINS, EVM_USDC_CHAINS, PAY_TO_ADDRESS } from "../src/config.js";
 
 console.log("1) Unit test: SSRF IP & hostname blocking...");
 assert.equal(isPrivateIp("127.0.0.1"), true);
@@ -90,6 +92,29 @@ const parsedTx = parseUsdcTransferFromReceipt(fakeReceipt, EVM_USDC_CHAINS.base.
 assert.equal(parsedTx.found, true);
 assert.equal(parsedTx.usdcAmount, 29);
 
+const arbUsdtReceipt = {
+  status: "0x1",
+  logs: [
+    {
+      address: EVM_PAYMENT_CHAINS.arbitrum.tokens.USDT.address,
+      topics: [
+        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+        "0x0000000000000000000000002222222222222222222222222222222222222222",
+        "0x000000000000000000000000" + PAY_TO_ADDRESS.slice(2).toLowerCase(),
+      ],
+      data: "0x" + (29_000_000).toString(16).padStart(64, "0"),
+    },
+  ],
+};
+const parsedArbUsdt = parseUsdcTransferFromReceipt(arbUsdtReceipt, EVM_PAYMENT_CHAINS.arbitrum.tokens, PAY_TO_ADDRESS);
+assert.equal(parsedArbUsdt.found, true);
+assert.equal(parsedArbUsdt.symbol, "USDT");
+assert.equal(parsedArbUsdt.usdcAmount, 29);
+
+const sampleZip = buildSampleKitZipBuffer();
+assert.equal(sampleZip.readUInt32LE(0), 0x04034b50);
+assert.ok(getKitManifest().totalFiles >= 6);
+
 console.log("4) Integration test: HTTP routes, HEAD, 402-first, ZIP download & MCP...");
 const server = http.createServer((req, res) => routeRequest(req, res));
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -111,6 +136,16 @@ try {
 
   const rDownloadBlocked = await fetch(`${base}/api/download-kit`);
   assert.equal(rDownloadBlocked.status, 402);
+
+  const rSample = await fetch(`${base}/api/sample-kit`);
+  assert.equal(rSample.status, 200);
+  const sampleBuf = Buffer.from(await rSample.arrayBuffer());
+  assert.equal(sampleBuf.readUInt32LE(0), 0x04034b50);
+
+  const rManifest = await fetch(`${base}/api/kit-manifest`);
+  assert.equal(rManifest.status, 200);
+  const manifestJson = await rManifest.json();
+  assert.ok(manifestJson.totalFiles >= 6);
 
   const rDownloadOk = await fetch(`${base}/api/download-kit?token=${encodeURIComponent(token)}`);
   assert.equal(rDownloadOk.status, 200);

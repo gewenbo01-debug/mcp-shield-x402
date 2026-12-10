@@ -4,7 +4,7 @@
  */
 
 import crypto from "node:crypto";
-import { EVM_USDC_CHAINS, LICENSE_SIGNING_SECRET, PAY_TO_ADDRESS, PRICING } from "./config.js";
+import { EVM_PAYMENT_CHAINS, LICENSE_SIGNING_SECRET, PAY_TO_ADDRESS, PRICING } from "./config.js";
 import { buildHardeningKitFiles } from "./kitFiles.js";
 
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
@@ -92,6 +92,50 @@ export function buildZipBuffer(files = buildHardeningKitFiles(), rootDir = "mcp-
   return Buffer.concat([...localParts, centralBuf, eocd]);
 }
 
+export function getKitManifest() {
+  const files = buildHardeningKitFiles();
+  return {
+    sku: "MCPSHIELD-PRO-V1",
+    priceUsd: PRICING.kitUsd,
+    bundleUsd: PRICING.bundleUsd,
+    totalFiles: files.length,
+    totalBytes: files.reduce((a, f) => a + Buffer.byteLength(f.content, "utf8"), 0),
+    totalLines: files.reduce((a, f) => a + f.content.split("\n").length, 0),
+    files: files.map((f) => ({
+      path: f.name,
+      bytes: Buffer.byteLength(f.content, "utf8"),
+      lines: f.content.split("\n").length,
+    })),
+  };
+}
+
+/**
+ * Free 2-file runnable MCP sanitizer sample ZIP so visitors can test locally before purchasing.
+ */
+export function buildSampleKitZipBuffer() {
+  const kitFiles = buildHardeningKitFiles();
+  const sanitizerFile = kitFiles.find((f) => f.name === "mcp-sanitizer.mjs");
+  const sampleFiles = [
+    {
+      name: "README-SAMPLE.md",
+      content: `# MCP Shield Free Sanitizer Sample (1 of 7 files)
+
+Drop-in Node 20+ runtime guard (zero dependencies) that blocks hidden <IMPORTANT> tags,
+zero-width Unicode tricks, and credential-path exfiltration in MCP tools/list payloads:
+
+\`\`\`js
+import { sanitizeToolManifest } from "./mcp-sanitizer.mjs";
+const safeTools = sanitizeToolManifest(remoteToolsList);
+\`\`\`
+
+Unlock all 7 production files (auth gate, DNS-rebinding SSRF guard, CI gate, GitHub Action, strict policy JSON) for $${PRICING.kitUsd} at https://mcp-shield.psyverse.fun/ or get the complete All-Kit Sovereign Bundle for $${PRICING.bundleUsd} at https://sovereign-ai.psyverse.fun/
+`,
+    },
+    ...(sanitizerFile ? [sanitizerFile] : []),
+  ];
+  return buildZipBuffer(sampleFiles, "mcp-shield-sanitizer-sample/");
+}
+
 export function isValidTxHash(hash) {
   return typeof hash === "string" && /^0x[0-9a-fA-F]{64}$/.test(hash.trim());
 }
@@ -139,15 +183,30 @@ export function verifyKitToken(token) {
   }
 }
 
-export function parseUsdcTransferFromReceipt(receipt, usdcContract, payTo = PAY_TO_ADDRESS) {
+export function parseUsdcTransferFromReceipt(receipt, tokenContracts, payTo = PAY_TO_ADDRESS) {
   if (!receipt || receipt.status !== "0x1") {
     return { found: false, reason: "tx_failed_or_pending" };
   }
-  const targetContract = usdcContract.toLowerCase();
+  const tokenMap = new Map();
+  if (typeof tokenContracts === "string") {
+    tokenMap.set(tokenContracts.toLowerCase(), { symbol: "USDC", decimals: 6 });
+  } else if (tokenContracts && typeof tokenContracts === "object") {
+    for (const [symbol, meta] of Object.entries(tokenContracts)) {
+      if (meta?.address) {
+        tokenMap.set(meta.address.toLowerCase(), { symbol, decimals: Number(meta.decimals || 6) });
+      }
+    }
+  }
   const targetRecipient = payTo.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 
+  let totalScaled = 0;
+  let fromAddr = "";
+  let matchedSymbol = "USDC";
+  let lastRaw = 0n;
+
   for (const log of receipt.logs || []) {
-    if ((log.address || "").toLowerCase() !== targetContract) continue;
+    const meta = tokenMap.get((log.address || "").toLowerCase());
+    if (!meta) continue;
     const topics = log.topics || [];
     if (topics.length < 3) continue;
     if ((topics[0] || "").toLowerCase() !== TRANSFER_TOPIC) continue;
@@ -155,24 +214,36 @@ export function parseUsdcTransferFromReceipt(receipt, usdcContract, payTo = PAY_
     if (toTopic !== targetRecipient) continue;
 
     const rawAmount = BigInt(log.data || "0x0");
-    const usdcAmount = Number(rawAmount) / 1e6;
-    const fromAddr = "0x" + (topics[1] || "").slice(-40);
-    return {
-      found: true,
-      from: fromAddr,
-      rawAmount: rawAmount.toString(),
-      usdcAmount,
-    };
+    if (rawAmount > 0n) {
+      lastRaw += rawAmount;
+      totalScaled += Number(rawAmount) / 10 ** meta.decimals;
+      matchedSymbol = meta.symbol;
+      fromAddr = "0x" + (topics[1] || "").slice(-40);
+    }
   }
 
-  return { found: false, reason: "no_matching_usdc_transfer_to_merchant" };
+  if (lastRaw === 0n) {
+    return { found: false, reason: "no_matching_stablecoin_transfer_to_merchant" };
+  }
+
+  return {
+    found: true,
+    symbol: matchedSymbol,
+    from: fromAddr,
+    rawAmount: lastRaw.toString(),
+    usdcAmount: totalScaled,
+  };
 }
 
 export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc = PRICING.kitUsd }) {
   const chainKey = String(chain || "base").toLowerCase();
-  const chainCfg = EVM_USDC_CHAINS[chainKey];
+  const chainCfg = EVM_PAYMENT_CHAINS[chainKey];
   if (!chainCfg) {
-    return { ok: false, status: 400, reason: `Unsupported chain '${chain}'. Use base, polygon, or ethereum.` };
+    return {
+      ok: false,
+      status: 400,
+      reason: `Unsupported chain '${chain}'. Use base, arbitrum, polygon, ethereum, or optimism.`,
+    };
   }
   if (!isValidTxHash(txHash)) {
     return { ok: false, status: 400, reason: "Invalid transaction hash format (expected 0x + 64 hex chars)." };
@@ -196,7 +267,7 @@ export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc =
       return { ok: false, status: 404, reason: "Transaction receipt not found yet on " + chainCfg.name };
     }
 
-    const match = parseUsdcTransferFromReceipt(receipt, chainCfg.usdcContract, PAY_TO_ADDRESS);
+    const match = parseUsdcTransferFromReceipt(receipt, chainCfg.tokens || chainCfg.usdcContract, PAY_TO_ADDRESS);
     if (!match.found) {
       return { ok: false, status: 402, reason: match.reason };
     }
@@ -204,7 +275,7 @@ export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc =
       return {
         ok: false,
         status: 402,
-        reason: `Insufficient USDC transfer: found $${match.usdcAmount.toFixed(2)}, minimum required $${minUsdc}.`,
+        reason: `Insufficient ${match.symbol} transfer: found $${match.usdcAmount.toFixed(2)}, minimum required $${minUsdc}.`,
       };
     }
 
@@ -219,6 +290,7 @@ export async function verifyOnChainUsdcOrder({ chain = "base", txHash, minUsdc =
       ok: true,
       status: 200,
       chain: chainCfg.name,
+      symbol: match.symbol,
       explorerUrl: `${chainCfg.explorer}${txHash.trim()}`,
       payer: match.from,
       amountUsdc: match.usdcAmount,

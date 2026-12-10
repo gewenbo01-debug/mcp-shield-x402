@@ -7,12 +7,14 @@ import {
   GLAMA_BADGE_URL,
   GLAMA_CONNECTOR_URL,
   GUIDE_PAGES,
+  HUB_URL,
   PAYMENT_PORTAL,
   PAYPAL_URL,
   PAY_TO_ADDRESS,
   PRICING,
   SERVICE_NAME,
 } from "./config.js";
+import { getKitManifest } from "./txVerifier.js";
 
 function esc(s) {
   return String(s || "")
@@ -91,6 +93,7 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
     ${bodyHtml}
     <footer>
       <div>
+        <a href="${esc(HUB_URL)}" target="_blank" rel="noopener">All-Kit Bundle ($${PRICING.bundleUsd})</a> ·
         <a href="${esc(GLAMA_CONNECTOR_URL)}" target="_blank" rel="noopener">Glama MCP Connector</a> ·
         <a href="${esc(PAYMENT_PORTAL)}" target="_blank" rel="noopener">Sovereign Payment (gewenbo.eth)</a> ·
         <a href="${esc(PAYPAL_URL)}" target="_blank" rel="noopener">PayPal</a>
@@ -105,6 +108,7 @@ function layoutHtml({ title, description, canonicalUrl, extraHead = "", bodyHtml
 }
 
 export function renderHomePage(baseUrl) {
+  const manifest = getKitManifest();
   const bodyHtml = `
     <section class="card">
       <span class="pill">Stop 12 Tool-Poisoning &amp; SSRF Exploits</span>
@@ -136,20 +140,29 @@ POST ${esc(baseUrl)}/mcp                    (Streamable HTTP)</pre>
 
       <section class="card">
         <h2>📦 MCP Security Hardening Kit (<span class="mono">$${PRICING.kitUsd}</span> ZIP)</h2>
-        <p>7 drop-in production defense files: tool-manifest sanitizer, Bearer/x402 auth gate, DNS-rebinding SSRF guard, GitHub Actions CI gate, and strict policy JSON.</p>
-        <p class="mono" style="background:#020617;padding:10px;border-radius:8px;word-break:break-all;">USDC (Base/Polygon/ETH): ${esc(PAY_TO_ADDRESS)}</p>
-        <div style="display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:10px;">
+        <p>${manifest.totalFiles} drop-in production files (${manifest.totalLines} lines): tool-manifest sanitizer, Bearer/x402 auth gate, DNS-rebinding SSRF guard, GitHub Actions CI gate, and strict policy JSON.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <a class="btn btn-ghost" href="/api/sample-kit">⬇ Free Sample ZIP (mcp-sanitizer.mjs)</a>
+          <a class="btn btn-ghost" href="/api/kit-manifest" target="_blank">Inspect ${manifest.totalFiles}-File Manifest</a>
+        </div>
+        <p class="mono" style="background:#020617;padding:10px;border-radius:8px;word-break:break-all;">USDC / USDT (Base · Arb · Poly · ETH · OP): ${esc(PAY_TO_ADDRESS)}</p>
+        <div style="display:grid;grid-template-columns:150px 1fr;gap:8px;margin-top:10px;">
           <select id="chainSel">
-            <option value="base">Base USDC</option>
-            <option value="polygon">Polygon USDC</option>
-            <option value="ethereum">Ethereum USDC</option>
+            <option value="base">Base (USDC)</option>
+            <option value="arbitrum">Arbitrum (USDC/USDT)</option>
+            <option value="polygon">Polygon (USDC/USDT)</option>
+            <option value="ethereum">Ethereum (USDC/USDT)</option>
+            <option value="optimism">Optimism (USDC/USDT)</option>
           </select>
-          <input id="txHash" placeholder="Paste 0x... USDC tx hash ($29+)" />
+          <input id="txHash" placeholder="Paste 0x... USDC/USDT tx hash ($29+)" />
         </div>
         <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button onclick="verifyTx()">Verify TX &amp; Download ZIP</button>
-          <a class="btn btn-ghost" href="${esc(PAYPAL_URL)}" target="_blank" rel="noopener">Pay via PayPal</a>
+          <a class="btn btn-ghost" href="${esc(PAYPAL_URL)}" target="_blank" rel="noopener">PayPal ($${PRICING.kitUsd})</a>
           <a class="btn btn-ghost" href="${esc(PAYMENT_PORTAL)}" target="_blank" rel="noopener">WeChat / Alipay</a>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:#020617;border:1px solid #334155;border-radius:8px;font-size:0.86rem;">
+          <strong>Save $600+:</strong> Unlock this kit + 27 other Security, GEO, LLM Router &amp; DeFi production kits together for <strong>$${PRICING.bundleUsd}</strong> at <a href="${esc(HUB_URL)}" target="_blank" rel="noopener">Sovereign AI Hub</a>.
         </div>
         <div id="txOut" style="margin-top:12px;"></div>
       </section>

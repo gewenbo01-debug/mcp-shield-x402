@@ -7,7 +7,7 @@ import readline from "node:readline";
 import { handleMcpRequest } from "../src/mcp.js";
 import { analyzeMcpSurface, runQuickScan } from "../src/scanner.js";
 
-const DEFAULT_BASE_URL = "https://mcp-shield-x402.vercel.app";
+const DEFAULT_BASE_URL = "https://mcp-shield.psyverse.fun";
 
 function runStdioMcp() {
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });

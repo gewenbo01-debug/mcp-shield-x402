@@ -1,5 +1,7 @@
 # MCP Shield x402
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-mcp-shield-x402-df5756d4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-mcp-shield-x402-df5756d4)
+
 [![MCP Shield x402 MCP connector](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/mcp-shield-x402)
 
 Live Remote MCP Security Scanner, Tool-Poisoning Detector, x402 Deep Audit API (`$0.01` Base USDC), and `$29` **MCP Security & Production Hardening Kit**.
